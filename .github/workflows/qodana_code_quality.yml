@@ -9,13 +9,17 @@ on:
 jobs:
  qodana:
   runs-on: ubuntu-latest
+  # Dependabot and fork PRs can't read Actions secrets, so skip the scan there
+  # rather than failing on a missing token.
+  env:
+   QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
   steps:
    - uses: actions/checkout@v7
+     if: env.QODANA_TOKEN != ''
      with:
       fetch-depth: 0
    - name: 'Qodana Scan'
-     uses: JetBrains/qodana-action@v2026.2
-     env:
-      QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
+     if: env.QODANA_TOKEN != ''
+     uses: JetBrains/qodana-action@v2026.3
      with:
       args: --baseline,qodana.sarif.json
